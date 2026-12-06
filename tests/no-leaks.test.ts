@@ -41,8 +41,8 @@ function repoFiles(): string[] {
 describe('no private data in the repository', () => {
   const files = repoFiles().filter((f) => !f.endsWith('bun.lock') && !/\.(png|jpg|gif|zst|db)$/.test(f));
 
-  test('LICENSE keeps the owner placeholder', () => {
-    expect(readFileSync(join(ROOT, 'LICENSE'), 'utf8')).toContain('Copyright (c) 2026 <OWNER>');
+  test('LICENSE names the owner', () => {
+    expect(readFileSync(join(ROOT, 'LICENSE'), 'utf8')).toContain('Copyright (c) 2026 Ruby');
   });
 
   test('there is something to scan', () => {
