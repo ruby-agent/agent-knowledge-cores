@@ -129,6 +129,7 @@ describe(`e2e (${REAL ? 'REAL model' : 'mock model'})`, () => {
     await kc(['kiosk', 'acme-widgets@0.1.0', '--id', 'e2e']);
     const a = await kc(['ask', 'e2e', 'Which supplier ships the gearbox v2 widget bearings?']);
     expect(a.out).toMatch(/Northwind/i);
+    expect(a.out.trim().toLowerCase().startsWith('not in this core')).toBe(false);
     expect((await kc(['kiosk', 'check', 'e2e'], { ok: false })).out).toContain('CHANGED'); // a host writes to its store
     await kc(['kiosk', 'reset', 'e2e']);
     const kdir = join(dir, 'h', 'run', 'kiosk-e2e');

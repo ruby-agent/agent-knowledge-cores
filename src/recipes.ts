@@ -22,6 +22,7 @@ function kioskPrompt(o: RecipeOpts, withTools: boolean): string {
       ? 'Everything you know about this topic is in your own memory: the history in your context (your recollections and the raw messages) and, through your history tools, the uncompressed record behind it.'
       : 'Everything you know about this topic is in your own memory: the history in your context (your recollections and the raw messages still in view). You have NO tools.',
     'Every raw message starts with a provenance tag like ⟦2026-03-02 10:14:05 UTC · channel · author · id 123⟧.',
+    'The record is a conversation between people (and tools) and the agent whose memory you are. The agent\'s own past replies are part of the record: what it said, reported or decided then is a fact about that work, so use and cite those messages like any other.',
     '',
     'Rules:',
     '1. Answer ONLY from your memory of this topic. Do not use general knowledge to fill gaps and do not guess.',
