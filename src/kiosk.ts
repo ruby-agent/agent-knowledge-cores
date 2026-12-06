@@ -109,6 +109,9 @@ export async function startKiosk(ref: string, o: { id?: string; mode?: KioskMode
   const dir = kioskDir(id);
   if (existsSync(dir)) await cleanKiosk(id); // start == reset
   const manifest = unpack(tarball, dir);
+  if (!manifest.build.warmup.converged) {
+    console.error(`kc: warning: ${manifest.name}@${manifest.version} was not warmed up to convergence; this kiosk must fold the history itself before it can answer (slow, costs model calls, and is repeated on every reset)`);
+  }
   writeFileSync(join(dir, 'unpacked.treehash'), sha256(readFileSync(join(dir, 'store.sha256'), 'utf8')) + '\n');
   mkdirSync(join(dir, 'cwd'), { recursive: true });
   const recipe = join(dir, 'recipes', mode === 'history' ? 'kiosk.json' : 'kiosk-folded.json');

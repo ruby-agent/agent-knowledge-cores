@@ -106,7 +106,7 @@ export async function build(o: BuildOpts): Promise<{ buildDir: string; state: Bu
   if (o.noWarmup) {
     st.warmup = st.warmup ?? { skipped: true, converged: false, wall_seconds: 0, calls: 0 };
     st.connectome ??= ownVersions();
-    log('warmup skipped (--no-warmup): a kiosk will fold the history itself, on its own budget');
+    log('warmup skipped (--no-warmup): until it is warmed, every kiosk must fold the history itself before it can answer; run kc build again without --no-warmup before sharing');
   } else if (!st.warmup?.converged) {
     const host = findHost();
     st.connectome = hostPackageVersions(host);
