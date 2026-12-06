@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - name: System tools (GNU tar is preinstalled)
+        run: sudo apt-get update && sudo apt-get install -y zstd
+      - run: bun install --frozen-lockfile
+      # Typecheck + all tests. No secrets: the e2e runs against a local mock of
+      # the model API; steps that need connectome-host are skipped (it is an
+      # optional peer that is not installed here), and real-model tests only run
+      # with KC_E2E_REAL=1, which CI never sets.
+      - run: bun run ci
