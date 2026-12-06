@@ -1,5 +1,5 @@
 {
-  "name": "knowledge-core",
+  "name": "@ruby-agent/kc-cli",
   "version": "0.1.0",
   "description": "kc: build, package, share and query Knowledge Cores (frozen, topic-scoped agent memories) compatible with connectome",
   "license": "MIT",
@@ -17,6 +17,7 @@
   "scripts": {
     "test": "bun test",
     "typecheck": "tsc --noEmit -p .",
+    "ci": "tsc --noEmit -p . && bun test",
     "kc": "bun src/cli.ts"
   },
   "engines": {
@@ -28,7 +29,7 @@
     "@animalabs/membrane": "~0.8.0"
   },
   "peerDependencies": {
-    "@animalabs/connectome-host": ">=0.21.0 <0.22.0"
+    "@animalabs/connectome-host": "0.21.0"
   },
   "peerDependenciesMeta": {
     "@animalabs/connectome-host": {
@@ -38,5 +39,9 @@
   "devDependencies": {
     "@types/bun": "^1.4.5",
     "typescript": "^7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "<repository url>"
   }
 }
