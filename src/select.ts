@@ -154,7 +154,8 @@ export async function modelDecisions(turns: Turn[], o: ModelSelectOpts): Promise
     const user = `TOPIC: ${o.topic}\n\n` + b.map((i, j) => `=== turn ${j + 1} ===\n${rendered[i]}`).join('\n\n');
     let labels: any[] = [];
     try {
-      const r = await o.llm.complete({ model: o.model, system: SELECT_SYSTEM, user, maxTokens: 60 + 40 * b.length });
+      // generous: current models may think before answering, and that counts against max_tokens
+      const r = await o.llm.complete({ model: o.model, system: SELECT_SYSTEM, user, maxTokens: Math.min(16_000, 2_000 + 80 * b.length) });
       labels = parseJsonReply<any[]>(r.text);
     } catch (e) {
       // keep going: unlabeled turns are kept with a reason, never silently dropped
@@ -191,6 +192,7 @@ export interface SelectResult {
 export function assemble(turns: Turn[], decisions: Decision[], meta: Record<string, unknown>): SelectResult {
   const kept: Message[] = [];
   const dropped: SelectResult['dropped'] = [];
+  const unlabeled = decisions.filter((d) => d.reason.startsWith('unlabeled')).length;
   const reasons: Record<string, number> = {};
   const droppedByChannel: Record<string, number> = {};
   let keptTurns = 0;
@@ -219,6 +221,7 @@ export function assemble(turns: Turn[], decisions: Decision[], meta: Record<stri
       kept_records: kept.length,
       kept_text_chars: chars(kept),
       dropped_turns: turns.length - keptTurns,
+      unlabeled_turns: unlabeled, // model mode: turns kept only because their batch failed
       dropped_records: dropped.length,
       records_by_reason: reasons,
       dropped_records_by_trigger_channel: Object.fromEntries(Object.entries(droppedByChannel).sort((a, b) => b[1] - a[1])),

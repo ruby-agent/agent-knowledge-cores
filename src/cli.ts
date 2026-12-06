@@ -126,6 +126,7 @@ async function cmdSelect(a: Args) {
   writeJson(sibling(out, 'select_report.json'), r.report);
   const { records_by_reason, dropped_records_by_trigger_channel, rules, ...short } = r.report as any;
   console.log(JSON.stringify(short));
+  if (short.unlabeled_turns) console.error(`select: ${short.unlabeled_turns} turns were kept unlabeled because their model batch failed; rerun to retry them (labels are cached)`);
 }
 
 async function cmdScrub(a: Args) {

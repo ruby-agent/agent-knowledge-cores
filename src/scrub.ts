@@ -162,7 +162,7 @@ export async function scrubStage2(
       const b = batches[next++]!;
       const user = b.map((m) => `--- record id=${m.id} ---\n${m.text.slice(0, recordChars)}`).join('\n');
       try {
-        const r = await o.llm.complete({ model: o.model, system: REVIEW_SYSTEM, user, maxTokens: 1500 });
+        const r = await o.llm.complete({ model: o.model, system: REVIEW_SYSTEM, user, maxTokens: 8000 });
         for (const f of parseJsonReply<any[]>(r.text)) {
           if (!f || !ids.has(String(f.id))) continue;
           flags.push({ id: String(f.id), kind: String(f.kind ?? 'other').slice(0, 20), note: maskNote(String(f.note ?? '')).slice(0, 300) });

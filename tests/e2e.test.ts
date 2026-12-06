@@ -79,6 +79,7 @@ describe(`e2e (${REAL ? 'REAL model' : 'mock model'})`, () => {
     const rep = JSON.parse(readFileSync(w('select_report.json'), 'utf8'));
     expect(rep.mode).toBe('model');
     expect(rep.cost.calls).toBeGreaterThan(0);
+    expect(rep.unlabeled_turns).toBe(0);
     const kept = readJsonl<any>(w('kept.jsonl'));
     // the widget turns survive; most chatter goes (a real model may keep a borderline turn)
     expect(kept.filter((m) => m.channel === '#widgets').length).toBe(160);
