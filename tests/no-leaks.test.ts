@@ -17,9 +17,6 @@ const PRIVATE_WORDS = Buffer.from(
   'base64',
 ).toString('utf8').split('\n');
 
-// The copyright line names the license owner; that is the only allowed place.
-const ALLOW: Record<string, RegExp> = { LICENSE: /^Copyright \(c\) 2026 [^\n]+$/m };
-
 const SLACK_ID = /\b[CDGUW]0[A-Z0-9]{8,10}\b/g;
 const TOKEN_RULES = RULES.filter((r) =>
   ['pem_private_key', 'jwt', 'aws_access_key_id', 'anthropic_key', 'openai_key', 'github_token', 'gitlab_token', 'slack_token', 'slack_webhook', 'google_api_key', 'stripe_key', 'telegram_bot_token', 'npm_token'].includes(r.name),
@@ -44,6 +41,10 @@ function repoFiles(): string[] {
 describe('no private data in the repository', () => {
   const files = repoFiles().filter((f) => !f.endsWith('bun.lock') && !/\.(png|jpg|gif|zst|db)$/.test(f));
 
+  test('LICENSE keeps the owner placeholder', () => {
+    expect(readFileSync(join(ROOT, 'LICENSE'), 'utf8')).toContain('Copyright (c) 2026 <OWNER>');
+  });
+
   test('there is something to scan', () => {
     expect(files.length).toBeGreaterThan(10);
   });
@@ -51,8 +52,7 @@ describe('no private data in the repository', () => {
   test('no private names, hosts or ids', () => {
     const hits: string[] = [];
     for (const f of files) {
-      let text = readFileSync(join(ROOT, f), 'utf8');
-      if (ALLOW[f]) text = text.replace(ALLOW[f]!, '');
+      const text = readFileSync(join(ROOT, f), 'utf8');
       const lower = text.toLowerCase();
       PRIVATE_WORDS.forEach((w, i) => {
         if (lower.includes(w.toLowerCase())) hits.push(`${f}: private word #${i}`);
