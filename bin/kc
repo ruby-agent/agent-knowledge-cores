@@ -1,0 +1,11 @@
+#!/usr/bin/env bun
+import { main } from '../src/cli.ts';
+import { KcError } from '../src/util.ts';
+
+main(process.argv.slice(2)).then(
+  (code) => { process.exitCode = code; },
+  (e) => {
+    console.error(e instanceof KcError ? `kc: ${e.message}` : e);
+    process.exitCode = e instanceof KcError ? 2 : 1;
+  },
+);
