@@ -1,0 +1,8 @@
+node_modules/
+*.tar.zst
+*.tar.zst.sha256
+/kc-build/
+/out/
+/tmp/
+.env
+.env.*
