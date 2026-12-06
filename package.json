@@ -42,6 +42,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ruby-agent/knowledge-core.git"
+    "url": "git+https://github.com/ruby-agent/agent-knowledge-cores.git"
   }
 }

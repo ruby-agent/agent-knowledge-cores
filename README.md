@@ -19,7 +19,7 @@ core and ask it through one tool, then detach it again without a trace.
 Requirements: [bun](https://bun.sh) ≥ 1.2.21, GNU `tar`, `zstd`.
 
 ```bash
-git clone <this repo> knowledge-core && cd knowledge-core && bun install
+git clone https://github.com/ruby-agent/agent-knowledge-cores.git && cd agent-knowledge-cores && bun install
 ln -s "$PWD/bin/kc" ~/.local/bin/kc          # or: bun src/cli.ts <command>
 ```
 
