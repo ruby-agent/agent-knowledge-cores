@@ -71,44 +71,8 @@ matches its hash with no extra files under `store/`.
 
 ## 3. `manifest.yaml`
 
-```yaml
-kc_format: kc/1
-name: acme-widgets            # [a-z0-9][a-z0-9._-]{0,63}
-version: 0.1.0                # semver
-topic: Acme gearbox v2 widget
-time_window: {from: <first ts>, to: <last ts>, timezone: UTC}
-privacy:
-  level: private              # private | team | public
-  owners: [widgets-team]
-  notes: ""
-source:
-  adapter: jsonl              # from extract_report.json
-  input_sha256: <sha256 of the build input>
-  records: 160
-  select: {mode, topic, records, turns, kept_turns, kept_records, …, records_by_reason}   # or null
-scrub:
-  stage1: {total, by_rule: {rule: count}, records_changed}   # or null
-  stage2: {model, reviewed_records, flagged}                 # or null (no --review)
-build:
-  tool: knowledge-core kc
-  connectome: {connectome-host: 0.21.0, chronicle: 0.5.1, context-manager: 0.24.2, …}
-  model: claude-sonnet-5-5    # warmup model = kiosk model
-  agent_name: KC
-  context_budget_tokens: 60000
-  warmup:
-    skipped: false
-    converged: true           # no L1/merge work left: an idle kiosk makes no model calls
-    wall_seconds, llm_calls, llm_errors, est_cost_usd
-    tokens: {input, output, cache_write_1h, cache_write_5m, cache_read}
-    chunks, chunks_compressed, summaries: {l1, l2, l3}
-store: {session_id, namespace, messages, bytes, tree_sha256}
-contents: [manifest.yaml, store.sha256, store/, recipes/, build/, raw/]
-how_to_ask: {kiosk, ask, attach, contract}
-```
-
-`src/manifest.ts` (`validateManifest`) is the normative schema. Readers must
-refuse a `kc_format` they do not know. Additions within `kc/1` are optional
-fields only.
+Described in [`manifest.md`](manifest.md), including `schema_version` and the
+versioning policy.
 
 ## 4. Registry (file backend)
 

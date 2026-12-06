@@ -1,10 +1,13 @@
 // manifest.yaml of a packed Knowledge Core, format kc/1. See docs/FORMAT.md.
 
 export const KC_FORMAT = 'kc/1';
+/** Bumped on any change to the manifest fields; see docs/manifest.md for the policy. */
+export const SCHEMA_VERSION = 1;
 export const PRIVACY_LEVELS = ['private', 'team', 'public'] as const;
 export type PrivacyLevel = (typeof PRIVACY_LEVELS)[number];
 
 export interface Manifest {
+  schema_version: number;
   kc_format: string;
   name: string;
   version: string;
@@ -69,6 +72,10 @@ export function validateManifest(m: any): string[] {
   const isObj = (x: unknown) => !!x && typeof x === 'object' && !Array.isArray(x);
   need(isObj(m), 'manifest is not a mapping');
   if (!isObj(m)) return errs;
+  need(Number.isInteger(m.schema_version) && m.schema_version >= 1, 'schema_version: integer >= 1');
+  if (Number.isInteger(m.schema_version) && m.schema_version > SCHEMA_VERSION) {
+    errs.push(`schema_version ${m.schema_version} is newer than this kc understands (${SCHEMA_VERSION}); upgrade kc`);
+  }
   need(m.kc_format === KC_FORMAT, `kc_format must be ${KC_FORMAT}`);
   need(typeof m.name === 'string' && NAME_RE.test(m.name), 'name: lowercase slug');
   need(typeof m.version === 'string' && VERSION_RE.test(m.version), 'version: semver');

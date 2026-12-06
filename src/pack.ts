@@ -6,7 +6,7 @@
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { KC_FORMAT, type Manifest, manifestYaml, validateManifest } from './manifest.ts';
+import { KC_FORMAT, SCHEMA_VERSION, type Manifest, manifestYaml, validateManifest } from './manifest.ts';
 import { duBytes, listFiles, moveToTrash, sha256, sha256File } from './util.ts';
 import { priceFor } from './llm.ts';
 
@@ -124,6 +124,7 @@ export function pack(buildDir: string, o: { outDir?: string; noRaw?: boolean } =
   const f = st.warmup?.final ?? {};
   const contents = ['manifest.yaml', 'store.sha256', 'store/', 'recipes/', 'build/', ...(o.noRaw ? [] : ['raw/'])];
   const m: Manifest = {
+    schema_version: SCHEMA_VERSION,
     kc_format: KC_FORMAT,
     name: st.name,
     version: st.version,

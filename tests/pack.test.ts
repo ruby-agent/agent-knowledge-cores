@@ -59,6 +59,8 @@ describe('manifest', () => {
     const m = readTarballManifest(built.packed.tarball);
     expect(validateManifest(m)).toEqual([]);
     expect(m.kc_format).toBe('kc/1');
+    expect(m.schema_version).toBe(1);
+    expect(readFileSync(built.packed.manifestPath, 'utf8')).toMatch(/^schema_version: 1$/m);
     expect(m.privacy).toEqual({ level: 'team', owners: ['widgets-team'], notes: '' });
     expect(m.scrub.stage1).toEqual({ total: 1, by_rule: { slack_token: 1 }, records_changed: 1 });
     expect(m.scrub.stage2).toBeNull();
@@ -70,6 +72,8 @@ describe('manifest', () => {
   test('schema rejects broken manifests', () => {
     const m: any = structuredClone(readTarballManifest(built.packed.tarball));
     expect(validateManifest({ ...m, kc_format: 'kc/2' })).toContain('kc_format must be kc/1');
+    expect(validateManifest({ ...m, schema_version: undefined }).join()).toMatch(/schema_version/);
+    expect(validateManifest({ ...m, schema_version: 2 }).join()).toMatch(/newer than this kc understands/);
     expect(validateManifest({ ...m, privacy: { level: 'world', owners: [], notes: '' } }).join()).toMatch(/privacy.level/);
     expect(validateManifest({ ...m, name: 'Bad Name' }).join()).toMatch(/name/);
     expect(validateManifest({ ...m, version: 'v1' }).join()).toMatch(/version/);
