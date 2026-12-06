@@ -35,6 +35,11 @@ export const RULES: Rule[] = [
   { name: 'telegram_bot_token', re: /\b\d{8,10}:AA[A-Za-z0-9_-]{33}\b/g },
   { name: 'npm_token', re: /\bnpm_[A-Za-z0-9]{36}\b/g },
   { name: 'url_credentials', re: /\b[a-z][a-z0-9+.-]*:\/\/[^\s:/@]+:([^\s@/]{3,})@[^\s/]+/gi, group: 1 },
+  {
+    name: 'url_token_param',
+    re: /[?&](?:access_token|refresh_token|id_token|token|t|sig|signature|api_key|apikey|key|X-Amz-Signature|X-Amz-Security-Token)=([^&\s"'#<>]{16,})/gi,
+    group: 1,
+  },
   { name: 'bearer_token', re: /\b(?:Authorization:\s*)?Bearer\s+([A-Za-z0-9._~+/=-]{20,})/gi, group: 1 },
   {
     name: 'key_value_secret',
@@ -47,6 +52,21 @@ export const RULES: Rule[] = [
 ];
 
 const PLACEHOLDER = /\[REDACTED:[a-z_]+\]/;
+
+/**
+ * Values of key=value / URL rules that are not secrets: variables and
+ * templates (${X}, $(cmd), <token>), masks and already-redacted markers
+ * ([REDACTED], ***), ALLCAPS placeholders (USER:PASSWORD@HOST), paths, and
+ * code literals (null/true/...).
+ */
+export function isPlaceholderValue(v: string): boolean {
+  return (
+    /^(?:\$|<|\{\{|%\(|\[(?:REDACTED|redacted|HIDDEN|MASKED|FILTERED)|\*{3,}|x{3,}$|•+)/i.test(v) ||
+    /^[A-Z][A-Z_]{2,}$/.test(v) ||
+    /^\/[\w.-]+\//.test(v) ||
+    /^(?:null|none|nil|true|false|undefined|changeme|example|secret|password|token)$/i.test(v)
+  );
+}
 
 export interface ScrubHit {
   id: string;
@@ -66,7 +86,7 @@ export function scrubText(text: string, opts: { pii?: boolean } = {}): { text: s
       if (rule.group && !g) return match;
       const secret = g ?? match;
       if (PLACEHOLDER.test(secret)) return match; // already redacted by an earlier rule
-      if (rule.name === 'key_value_secret' && /^(?:\$\{?[A-Z_]+\}?|<[^>]+>|\*+|x+|null|none|true|false|undefined)$/i.test(secret)) return match;
+      if (rule.group && isPlaceholderValue(secret)) return match;
       hits.push({ rule: rule.name, index: offset });
       return g ? match.replace(g, `[REDACTED:${rule.name}]`) : `[REDACTED:${rule.name}]`;
     });

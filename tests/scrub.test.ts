@@ -23,6 +23,7 @@ const SAMPLES: Record<string, string> = {
   telegram_bot_token: j('123456789', ':AA', 'abcdefghijklmnopqrstuvwxyz0123456'),
   npm_token: j('npm', '_', 'abcdefghijklmnopqrstuvwxyz0123456789'),
   url_credentials: FAKE.pgUrl,
+  url_token_param: j('https://files.example.test/rec.mp4?id=7&', 't=', 'eyJ0eXAiOi', 'Abc123xyz789QQ'),
   bearer_token: j('Authorization: Bearer ', 'abcdefghij0123456789xyz'),
   key_value_secret: j('pass', 'word=', FAKE.password),
 };
@@ -46,6 +47,8 @@ describe('stage 1 rules', () => {
       'password: ${DB_PASSWORD}', 'token = <your token>', 'set password=*****', 'the token is null',
       'We picked a 7:3 gear ratio, see PR #42 and https://example.com/docs?page=2',
       'commit 41d88b66d vs 9b51d20f1', 'call me at the office',
+      'curl -H "X-Vault-Token: [REDACTED]" $VAULT_ADDR', 'token=$(cat ~/.vault-token)', 'export API_KEY=${API_KEY}',
+      'postgresql://USER:PASSWORD@HOST:5432/DBNAME', 'https://video.example.test/watch?v=abc&t=30s', 'sudo: PWD=/home/someone/project ; USER=root', 'password: {{ db_password }}',
     ];
     for (const t of ok) expect(scrubText(t).hits).toEqual([]);
   });
